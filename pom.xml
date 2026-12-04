@@ -14,6 +14,9 @@
 		     com.vaadin:license-checker and the app needs a commercial license. 8.14.4 is the last
 		     announced free release; 8.14.5 is on Maven Central without a vaadin-bom or a GitHub release. -->
 		<vaadin.version>8.14.4</vaadin.version>
+		<!-- 8.14.4's plugin runs the commercial license checker on every widgetset compile, so a
+		     build with no Vaadin license key (CI, v-herd.app) fails. 8.14.3 is the last without it. -->
+		<vaadin.plugin.version>8.14.3</vaadin.plugin.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.source>1.8</maven.compiler.source>
 		<maven.compiler.target>1.8</maven.compiler.target>
@@ -169,7 +172,7 @@
 			<plugin>
 				<groupId>com.vaadin</groupId>
 				<artifactId>vaadin-maven-plugin</artifactId>
-				<version>${vaadin.version}</version>
+				<version>${vaadin.plugin.version}</version>
 				<executions>
 					<execution>
 						<goals>
