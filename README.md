@@ -42,6 +42,20 @@ docker build -t test/vaadin8-sampler:latest .
 docker run --rm -ti -p8080:8080 -m256m test/vaadin8-sampler
 ```
 
+### v-herd.app
+
+[v-herd.app](https://mvysny.github.io/shepherd-traefik/user/) builds the app with the Heroku Java
+buildpack and ignores the `Dockerfile`:
+
+- `system.properties` picks JDK 11.
+- The buildpack's default `./mvnw clean dependency:list install -DskipTests` compiles the widgetset
+  and writes the appassembler launcher, so the repo needs no `.env`.
+- `Procfile` starts `target/appassembler/bin/app`. `Main` listens on `$PORT` and falls back to
+  8080 when it is not set, so `PORT=8081 ./mvnw exec:java` works locally too.
+- Give the project 256 MB. The app needs about 115 MB outside the heap (metaspace alone is about
+  40 MB), so `Procfile` caps the heap at 128 MB. The guide's `-Xmx200m` would let the JVM grow past
+  256 MB, and the kernel would kill it.
+
 ### Client-Side compilation
 
 The generated maven project is using an automatically generated widgetset by default. 

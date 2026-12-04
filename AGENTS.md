@@ -25,7 +25,7 @@ Every fact lives in exactly one of these; the others link to it.
 
 - **Vaadin stays on 8.14.x, the last license-free line.** 8.15+ makes the app need a commercial license; why 8.14.4 exactly is at `vaadin.version` in `pom.xml`.
 - **Every dependency stays on `javax.*`.** Vaadin 8 can't run on jakarta, so vaadin-boot stays on 10.x and hibernate-validator on 6.2.x; each pin's reason sits beside it in `pom.xml`.
-- **The build runs on JDK 11** — CI and the Docker image; a dependency that needs a newer JDK, such as JUnit 6, breaks both.
+- **The build runs on JDK 11** — CI, the Docker image and v-herd.app (`system.properties`); a dependency that needs a newer JDK, such as JUnit 6, breaks both.
 - **One Bean Validation API on the classpath.** A second copy, such as gwt-user's 1.0 (excluded in `pom.xml`), shadows the 2.0 API and every `BeanValidationBinder` throws.
 - **A `ComponentDemo` control's default equals the component's own default.** Controls don't push their initial value into the component (the caption excepted), so a wrong default makes the control misreport the component's state.
 
