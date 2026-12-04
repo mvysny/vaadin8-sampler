@@ -63,6 +63,15 @@ class ComponentDemo<C> extends DemoPanel {
     }
 
     /**
+     * @return the column beside the component, holding a {@link CheckBox}, {@link NativeSelect} or {@link Button} per
+     * controlled aspect, in the order they were added; {@code control(...)} may add any other {@link HasValue} too.
+     */
+    @NotNull
+    VerticalLayout getControls() {
+        return controls;
+    }
+
+    /**
      * @param component the component, not null.
      * @param nestComponent if true (the default), nest component within this layout. Set to false for e.g. Window/Dialog/Popup kind of demo.
      */
@@ -200,12 +209,15 @@ class ComponentDemo<C> extends DemoPanel {
         // date
         if (component instanceof AbstractDateField) {
             final ComponentDemo<AbstractDateField<?, ?>> self = as();
-            self.controlBool("Has DateOutOfRangeMessage", (df, b) -> df.setDateOutOfRangeMessage(b ? "Date out of range" : null));
+            // Off restores Vaadin's own message: a null one makes the range validator throw on the next setValue().
+            final String defaultRangeMessage = self.component.getDateOutOfRangeMessage();
+            final String defaultParseErrorMessage = self.component.getParseErrorMessage();
+            self.controlBool("Custom DateOutOfRangeMessage", (df, b) -> df.setDateOutOfRangeMessage(b ? "Date out of range" : defaultRangeMessage));
             self.controlBool("Custom Date Format", (df, b) -> df.setDateFormat(b ? "yyyy-MM-dd" : null));
             self.controlBool("UTC Zone", (df, b) -> df.setZoneId(b ? ZoneId.of("UTC") : ZoneId.systemDefault()));
             self.controlBool("Lenient", AbstractDateField::setLenient);
             self.controlBool("ShowISOWeekNumbers", AbstractDateField::setShowISOWeekNumbers);
-            self.controlBool("Custom ParseErrorMessage", (df, b) -> df.setParseErrorMessage(b ? "Look Ma, parse error!" : null));
+            self.controlBool("Custom ParseErrorMessage", (df, b) -> df.setParseErrorMessage(b ? "Look Ma, parse error!" : defaultParseErrorMessage));
             // @todo setDateStyle()
             // @todo setAssistiveLabel()
             self.controlBool("Prevent Invalid Input", AbstractDateField::setPreventInvalidInput);
@@ -213,13 +225,13 @@ class ComponentDemo<C> extends DemoPanel {
         if (component instanceof AbstractLocalDateField) {
             final ComponentDemo<AbstractLocalDateField> self = as();
             self.controlBool("Range start", (df, b) -> df.setRangeStart(b ? LocalDate.now().minusMonths(1) : null));
-            self.controlBool("Range end", (df, b) -> df.setRangeStart(b ? LocalDate.now().plusMonths(1) : null));
+            self.controlBool("Range end", (df, b) -> df.setRangeEnd(b ? LocalDate.now().plusMonths(1) : null));
             self.controlSelectEnum("Resolution", DateResolution.DAY, DateResolution.class, AbstractDateField::setResolution);
         }
         if (component instanceof AbstractLocalDateTimeField) {
             final ComponentDemo<AbstractLocalDateTimeField> self = as();
             self.controlBool("Range start", (df, b) -> df.setRangeStart(b ? LocalDateTime.now().minusMonths(1) : null));
-            self.controlBool("Range end", (df, b) -> df.setRangeStart(b ? LocalDateTime.now().plusMonths(1) : null));
+            self.controlBool("Range end", (df, b) -> df.setRangeEnd(b ? LocalDateTime.now().plusMonths(1) : null));
             self.controlSelectEnum("Resolution", DateTimeResolution.MINUTE, DateTimeResolution.class, AbstractDateField::setResolution);
         }
         if (component instanceof AbstractOrderedLayout) {
@@ -252,8 +264,10 @@ class ComponentDemo<C> extends DemoPanel {
             });
             self.controlBool("Invalid allowed", com.vaadin.v7.ui.AbstractField::setInvalidAllowed);
             self.controlBool("Required", com.vaadin.v7.ui.AbstractField::setRequired);
-            self.controlBool("Required Error", (cb, c) -> cb.setRequiredError(c ? "Look ma, I'm required" : ""));
-            self.controlBool("Conversion Error", (cb, c) -> cb.setConversionError(c ? "Look ma, I failed to convert" : ""));
+            final String defaultRequiredError = self.component.getRequiredError();
+            final String defaultConversionError = self.component.getConversionError();
+            self.controlBool("Required Error", (cb, c) -> cb.setRequiredError(c ? "Look ma, I'm required" : defaultRequiredError));
+            self.controlBool("Conversion Error", (cb, c) -> cb.setConversionError(c ? "Look ma, I failed to convert" : defaultConversionError));
             self.controlBool("Failing Converter", false, (f, b) -> f.setConverter(b ? new FailingConverter<>((Class)f.getType()) : null));
             self.controlButton("Validate", com.vaadin.v7.ui.AbstractField::validate);
 
@@ -270,9 +284,16 @@ class ComponentDemo<C> extends DemoPanel {
             self.component.setItemCaptionPropertyId("name");
             self.controlSelectEnum("ItemCaptionMode", self.component.getItemCaptionMode(), AbstractSelect.ItemCaptionMode.class, AbstractSelect::setItemCaptionMode);
             self.controlBool("Null selection allowed", AbstractSelect::setNullSelectionAllowed);
-            self.controlBool("Has Null selection ItemID", (s, b) -> self.component.setNullSelectionItemId(b ? self.component.getItemIds().iterator().next() : null));
-            self.controlBool("MultiSelect", self.component.isMultiSelect(), AbstractSelect::setMultiSelect);
-            self.controlBool("New Items Allowed", self.component.isNewItemsAllowed(), AbstractSelect::setNewItemsAllowed);
+            // Some selects throw UnsupportedOperationException on these setters' "on" value: offer only what each supports.
+            if (!(component instanceof Tree)) {
+                self.controlBool("Has Null selection ItemID", (s, b) -> self.component.setNullSelectionItemId(b ? self.component.getItemIds().iterator().next() : null));
+            }
+            if (!(component instanceof com.vaadin.v7.ui.NativeSelect) && !(component instanceof com.vaadin.v7.ui.ComboBox)) {
+                self.controlBool("MultiSelect", self.component.isMultiSelect(), AbstractSelect::setMultiSelect);
+            }
+            if (!(component instanceof com.vaadin.v7.ui.NativeSelect) && !(component instanceof com.vaadin.v7.ui.Table) && !(component instanceof Tree)) {
+                self.controlBool("New Items Allowed", self.component.isNewItemsAllowed(), AbstractSelect::setNewItemsAllowed);
+            }
         }
     }
 

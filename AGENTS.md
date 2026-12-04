@@ -43,6 +43,7 @@ Every fact lives in exactly one of these; the others link to it.
 - **Maintenance only: no new features.** Fixes and dependency upgrades are welcome, within the invariants above.
 - **Plain Java 8 source on Vaadin 8, no Spring.** `Main` starts Vaadin Boot; the servlet is the `@WebServlet` nested in the UI, with `productionMode = false`.
 - **A demo pane is a layout implementing `View`, its id set to its simple class name**, registered in `MyVaadin8UI.init` with `navMenu.addView(title, path, class)`; Vaadin 7 panes are `V7*`, titled "V7: …". `MyVaadin8UITest.smoke` visits every registered view.
+- **Every `ComponentDemo` control survives being switched from its default and back.** `ComponentDemoTest` does that to each control on every view and in every demo window, so a control a component refuses is left out for that component (see `ComponentDemo`'s V7 `AbstractSelect` block). A control the framework only takes after another one is set goes into the test's `PREREQUISITES`.
 - **Nullability: JetBrains `@NotNull` / `@Nullable`** on fields, parameters and return values.
 - **Logging through SLF4J** (`slf4j-simple`); the session error handler logs an uncaught error and shows its root cause as an error notification.
 - **A test navigates, then asserts with `LocatorJ`:** extend `AbstractAppTest`, `UI.getCurrent().getNavigator().navigateTo("buttons")`, `_assertOne(ButtonDemoPane.class)`.
@@ -51,6 +52,7 @@ Every fact lives in exactly one of these; the others link to it.
 
 - `./mvnw -C clean package` — the full build: widgetset (GWT, about a minute), tests, then `target/*.zip` and `target/*.tar` holding a `bin/app` launcher. CI (`.github/workflows/maven.yml`) runs `./mvnw -C -B -e -V clean install` on JDK 11, and `design/verify_design_tripwires.sh` in a job of its own.
 - `./mvnw test -Dtest=ButtonDemoPaneTest` — one test class; `-Dtest='ButtonDemoPaneTest#smoke'` for one method. Seconds once built: GWT skips an up-to-date widgetset.
+- `target/site/jacoco/index.html` — the JaCoCo coverage report every `test` or `package` run writes; `jacoco.csv` beside it for a summary.
 - `./mvnw exec:java` — runs `example.Main` from `target/classes`, so build first; the app is on http://localhost:8080/.
 - `docker build -t test/vaadin8-sampler:latest .`, then `docker run --rm -ti -p8080:8080 -m256m test/vaadin8-sampler`.
 - `./mvnw vaadin:run-codeserver` — GWT Super Dev Mode for client-side debugging, beside a running app.

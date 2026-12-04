@@ -2,6 +2,7 @@ package example.sampler;
 
 import com.vaadin.contextmenu.GridContextMenu;
 import com.vaadin.contextmenu.TreeContextMenu;
+import com.vaadin.data.converter.StringToIntegerConverter;
 import com.vaadin.data.provider.AbstractBackEndHierarchicalDataProvider;
 import com.vaadin.data.provider.HierarchicalDataProvider;
 import com.vaadin.data.provider.HierarchicalQuery;
@@ -60,6 +61,11 @@ public class GridDemoPane extends VerticalLayout implements View {
         grid.addColumn("name");
         grid.addColumn("age", new NumberRenderer(Locale.ENGLISH));
         grid.addColumn("birthday", new LocalDateRenderer("dd.MM.yyyy", Locale.ENGLISH));
+        // setEditorBinding() also makes a column editable: start non-editable, as the "editable" control's default says.
+        grid.getColumn("name").setEditorComponent(new TextField()).setEditable(false);
+        grid.getColumn("age").setEditorBinding(grid.getEditor().getBinder().forField(new TextField())
+                .withConverter(new StringToIntegerConverter(0, "Not a number")).bind("age")).setEditable(false);
+        grid.getColumn("birthday").setEditorComponent(new DateField()).setEditable(false);
         grid.addColumn(p -> p.name != null ? "Edit" : null, new ButtonRenderer<>(e -> Notification.show("edit: " + e.getItem()), null));
         grid.addColumn(p -> "Details", new ButtonRenderer<>(e -> grid.setDetailsVisible(e.getItem(), !grid.isDetailsVisible(e.getItem()))));
         grid.setDetailsGenerator(p -> new Label("Person: " + p));
@@ -90,7 +96,10 @@ public class GridDemoPane extends VerticalLayout implements View {
                 .controlBool("Frozen Columns", false, (g, b) -> g.setFrozenColumnCount(b ? 2 : 0))
                 .controlBool("Columns 0-2: resizable", true, (g, b) -> g.getColumns().subList(0, 3).forEach(c -> c.setResizable(b)))
                 .controlBool("Columns 0-2: sortable", true, (g, b) -> g.getColumns().subList(0, 3).forEach(c -> c.setSortable(b)))
-                .controlBool("Columns 0-2: editable", false, (g, b) -> g.getColumns().subList(0, 3).forEach(c -> c.setEditable(b)))
+                .controlBool("Columns 0-2: editable", false, (g, b) -> {
+                    g.getEditor().setEnabled(b);
+                    g.getColumns().subList(0, 3).forEach(c -> c.setEditable(b));
+                })
                 .controlBool("Columns: hidable", false, (g, b) -> g.getColumns().forEach(c -> c.setHidable(b)))
                 .controlBool("Column 0: caption", true, (g, b) -> g.getColumns().get(0).setCaption(b ? "Name aaa" : ""))
                 .controlBool("Column 0: hidden", false, (g, b) -> g.getColumns().get(0).setHidden(b))
