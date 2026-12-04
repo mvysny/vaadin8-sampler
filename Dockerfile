@@ -10,7 +10,7 @@
 FROM eclipse-temurin:11 AS builder
 COPY . /app/
 WORKDIR /app/
-RUN --mount=type=cache,target=/root/.m2 ./mvnw -C clean package
+RUN --mount=type=cache,target=/root/.m2,sharing=locked ./mvnw -C clean package
 WORKDIR /app/target/
 RUN mkdir app && tar xvf *.tar -C app/
 # At this point, we have the app (executable bash scrip plus a bunch of jars) in the
