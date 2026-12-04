@@ -3,7 +3,7 @@
 Template for a simple Vaadin application that runs from a plain `main()` method on embedded Jetty, via [Vaadin Boot](https://github.com/mvysny/vaadin-boot).
 Ideal for testing Vaadin 8 component functionality on the actual framework.
 
-[Live Demo at v-herd.eu](https://v-herd.eu/vaadin8-sampler).
+[Live Demo at v-herd.app](https://vaadin8-sampler.v-herd.app/).
 
 This app demoes all the free core components offered by the Vaadin 8 framework,
 including the Vaadin 7 compatibility package. Every panel demoes one component and shows
